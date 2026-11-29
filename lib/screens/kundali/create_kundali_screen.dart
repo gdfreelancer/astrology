@@ -8,6 +8,7 @@ import 'package:timezone/timezone.dart' as tz;
 import '../../models/kundali/kundali_chart_style.dart';
 import '../../models/birth_profile.dart';
 import '../../services/birth_profile_service.dart';
+import '../../services/kundali_history_service.dart';
 import '../../services/birth_chart_service.dart';
 import '../../services/settings/app_preferences_service.dart';
 import '../../services/kundali/kundali_preferences_service.dart';
@@ -17,7 +18,9 @@ import 'kundali_chart_style_screen.dart';
 import 'kundali_result_screen.dart';
 
 class CreateKundaliScreen extends StatefulWidget {
-  const CreateKundaliScreen({super.key});
+  const CreateKundaliScreen({super.key, this.initialProfile});
+
+  final BirthProfile? initialProfile;
 
   @override
   State<CreateKundaliScreen> createState() => _CreateKundaliScreenState();
@@ -27,8 +30,11 @@ class _CreateKundaliScreenState extends State<CreateKundaliScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _placeController = TextEditingController();
+  final _secondController = TextEditingController(text: '0');
   DateTime? _birthDate;
   TimeOfDay? _birthTime;
+  int _birthSecond = 0;
+  String _timeAccuracy = 'unknown';
   String? _timeZoneId;
   String _gender = 'Not specified';
   Location? _location;
@@ -43,12 +49,14 @@ class _CreateKundaliScreenState extends State<CreateKundaliScreen> {
     super.initState();
     timezone_data.initializeTimeZones();
     _loadChartPreference();
+    _loadSelectedBirthProfile();
   }
 
   @override
   void dispose() {
     _nameController.dispose();
     _placeController.dispose();
+    _secondController.dispose();
     super.dispose();
   }
 
@@ -74,6 +82,36 @@ class _CreateKundaliScreenState extends State<CreateKundaliScreen> {
       setState(() => _loadingPreference = false);
       _showMessage(context.tr('chart_style_tip'));
     }
+  }
+
+  Future<void> _loadSelectedBirthProfile() async {
+    if (widget.initialProfile != null) {
+      _applyBirthProfile(widget.initialProfile!);
+      return;
+    }
+    final selected = await BirthProfileService.getSelected();
+    if (!mounted || selected == null) return;
+    _applyBirthProfile(selected);
+  }
+
+  void _applyBirthProfile(BirthProfile selected) {
+    setState(() {
+      _nameController.text = selected.name;
+      _placeController.text = selected.placeName;
+      _birthDate = selected.birthDate;
+      _birthTime = TimeOfDay(hour: selected.hour, minute: selected.minute);
+      _birthSecond = selected.second;
+      _secondController.text = selected.second.toString();
+      _timeAccuracy = selected.timeAccuracy;
+      _timeZoneId = selected.timeZoneId;
+      _gender = selected.gender;
+      _location = Location(
+        latitude: selected.latitude,
+        longitude: selected.longitude,
+        timestamp: DateTime.now(),
+      );
+      _placeError = null;
+    });
   }
 
   Future<void> _chooseSavedProfile() async {
@@ -102,6 +140,7 @@ class _CreateKundaliScreenState extends State<CreateKundaliScreen> {
         await Navigator.of(context).push(MaterialPageRoute<void>(
           builder: (_) => const BirthProfilesScreen(),
         ));
+        await _loadSelectedBirthProfile();
       }
       return;
     }
@@ -153,24 +192,13 @@ class _CreateKundaliScreenState extends State<CreateKundaliScreen> {
       await Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => const BirthProfilesScreen(),
       ));
+      await _loadSelectedBirthProfile();
       return;
     }
     if (selectedId == null || !mounted) return;
     final selected = profiles.firstWhere((profile) => profile.id == selectedId);
-    setState(() {
-      _nameController.text = selected.name;
-      _placeController.text = selected.placeName;
-      _birthDate = selected.birthDate;
-      _birthTime = TimeOfDay(hour: selected.hour, minute: selected.minute);
-      _timeZoneId = selected.timeZoneId;
-      _gender = selected.gender;
-      _location = Location(
-        latitude: selected.latitude,
-        longitude: selected.longitude,
-        timestamp: DateTime.now(),
-      );
-      _placeError = null;
-    });
+    await BirthProfileService.select(selected.id);
+    _applyBirthProfile(selected);
   }
 
   Future<void> _saveCurrentProfile() async {
@@ -211,18 +239,22 @@ class _CreateKundaliScreenState extends State<CreateKundaliScreen> {
     nameController.dispose();
     if (name == null || !mounted) return;
     final now = DateTime.now();
+    final profileId = now.microsecondsSinceEpoch.toString();
     await BirthProfileService.save(BirthProfile(
-      id: now.microsecondsSinceEpoch.toString(),
+      id: profileId,
       name: name,
       gender: _gender,
       birthDate: _birthDate!,
       hour: _birthTime!.hour,
       minute: _birthTime!.minute,
+      second: _birthSecond,
+      timeAccuracy: _timeAccuracy,
       placeName: _placeController.text.trim(),
       latitude: _location!.latitude,
       longitude: _location!.longitude,
       timeZoneId: _timeZoneId!,
     ));
+    await BirthProfileService.select(profileId);
     if (mounted) _showMessage(context.tr('profile_saved'));
   }
 
@@ -318,12 +350,37 @@ class _CreateKundaliScreenState extends State<CreateKundaliScreen> {
         birthDate: _birthDate!,
         hour: _birthTime!.hour,
         minute: _birthTime!.minute,
+        second: _birthSecond,
+        timeAccuracy: _timeAccuracy,
         timeZoneId: _timeZoneId!,
         placeName: _placeController.text.trim(),
         latitude: _location!.latitude,
         longitude: _location!.longitude,
         gender: _gender,
       );
+      final createdAt = DateTime.now();
+      final reportProfile = BirthProfile(
+        id: 'report-${createdAt.microsecondsSinceEpoch}',
+        name: _nameController.text.trim().isEmpty
+            ? _placeController.text.trim()
+            : _nameController.text.trim(),
+        gender: _gender,
+        birthDate: _birthDate!,
+        hour: _birthTime!.hour,
+        minute: _birthTime!.minute,
+        second: _birthSecond,
+        timeAccuracy: _timeAccuracy,
+        placeName: _placeController.text.trim(),
+        latitude: _location!.latitude,
+        longitude: _location!.longitude,
+        timeZoneId: _timeZoneId!,
+      );
+      await KundaliHistoryService.record(RecentKundaliReport(
+        profile: reportProfile,
+        rashi: result.rashi,
+        nakshatra: result.nakshatra,
+        createdAt: createdAt,
+      ));
       if (!mounted) return;
       await Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => KundaliResultScreen(
@@ -433,10 +490,41 @@ class _CreateKundaliScreenState extends State<CreateKundaliScreen> {
               const SizedBox(height: 13),
               _Label(context.tr('exact_time_of_birth')),
               _TapField(
-                value: _birthTime == null ? context.tr('select_local_birth_time') : AppPreferencesService.cachedUse24HourTime ? '${_birthTime!.hour.toString().padLeft(2, '0')}:${_birthTime!.minute.toString().padLeft(2, '0')}' : _birthTime!.format(context),
+                value: _birthTime == null ? context.tr('select_local_birth_time') : AppPreferencesService.cachedUse24HourTime ? '${_birthTime!.hour.toString().padLeft(2, '0')}:${_birthTime!.minute.toString().padLeft(2, '0')}:${_birthSecond.toString().padLeft(2, '0')}' : '${_birthTime!.format(context)}:${_birthSecond.toString().padLeft(2, '0')}',
                 placeholder: _birthTime == null,
                 icon: Icons.schedule_rounded,
                 onTap: _pickTime,
+              ),
+              const SizedBox(height: 8),
+              TextFormField(
+                controller: _secondController,
+                keyboardType: TextInputType.number,
+                decoration: _decoration(context.tr('seconds_00_59'), Icons.timer_outlined),
+                validator: (value) {
+                  final second = int.tryParse(value ?? '');
+                  return second == null || second < 0 || second > 59
+                      ? context.tr('invalid_seconds')
+                      : null;
+                },
+                onChanged: (value) {
+                  final parsed = int.tryParse(value);
+                  if (parsed != null && parsed >= 0 && parsed <= 59) {
+                    _birthSecond = parsed;
+                  }
+                },
+              ),
+              const SizedBox(height: 8),
+              DropdownButtonFormField<String>(
+                value: _timeAccuracy,
+                decoration: InputDecoration(labelText: context.tr('time_accuracy')),
+                items: [
+                  DropdownMenuItem(value: 'exact', child: Text(context.tr('time_accuracy_exact'))),
+                  DropdownMenuItem(value: 'approximate', child: Text(context.tr('time_accuracy_approximate'))),
+                  DropdownMenuItem(value: 'unknown', child: Text(context.tr('time_accuracy_unknown'))),
+                ],
+                onChanged: (value) {
+                  if (value != null) setState(() => _timeAccuracy = value);
+                },
               ),
               const SizedBox(height: 7),
               Text(context.tr('use_local_birth_time'), style: TextStyle(color: AppTheme.muted, fontSize: 10)),

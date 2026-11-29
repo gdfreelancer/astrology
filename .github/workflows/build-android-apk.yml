@@ -33,6 +33,7 @@ jobs:
       - name: Run static analysis
         run: flutter analyze --no-fatal-infos
 
+
       - name: Build release APK
         run: flutter build apk --release
 

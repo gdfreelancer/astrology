@@ -6,6 +6,7 @@ import 'package:timezone/timezone.dart' as tz;
 import '../data/nakshatra_data.dart';
 import '../models/birth_chart_result.dart';
 import '../models/kundali/kundali_graha.dart';
+import '../utils/astrology_input_validator.dart';
 import 'astrology/ayanamsha_service.dart';
 
 class BirthChartService {
@@ -13,15 +14,21 @@ class BirthChartService {
     required DateTime birthDate,
     required int hour,
     required int minute,
+    int second = 0,
+    String timeAccuracy = 'unknown',
     required String timeZoneId,
     required String placeName,
     required double latitude,
     required double longitude,
     required String gender,
   }) {
+    AstrologyInputValidator.validateDate(birthDate);
+    AstrologyInputValidator.validateLocalBirthTime(hour: hour, minute: minute, second: second);
+    AstrologyInputValidator.validateCoordinates(latitude: latitude, longitude: longitude);
+    AstrologyInputValidator.validateTimeZoneId(timeZoneId);
     final location = tz.getLocation(timeZoneId);
     final localBirth = tz.TZDateTime(
-      location, birthDate.year, birthDate.month, birthDate.day, hour, minute,
+      location, birthDate.year, birthDate.month, birthDate.day, hour, minute, second,
     );
     final utcBirth = localBirth.toUtc();
 
@@ -52,6 +59,7 @@ class BirthChartService {
       longitude: longitude,
       timeZoneId: timeZoneId,
       gender: gender,
+      timeAccuracy: const ['exact', 'approximate', 'unknown'].contains(timeAccuracy) ? timeAccuracy : 'unknown',
       tropicalMoonLongitude: tropicalLongitude,
       ayanamsa: ayanamsa,
       siderealMoonLongitude: siderealLongitude,

@@ -12,11 +12,13 @@ import '../../theme/app_theme.dart';
 import '../../widgets/bhava_chalit_card.dart';
 import '../../widgets/kundali_chart_view.dart';
 import 'graha_analysis_screen.dart';
+import 'advanced_graha_profile_screen.dart';
 import 'rashi_bhava_analysis_screen.dart';
 import 'vimshottari_dasha_screen.dart';
 import 'divisional_charts_screen.dart';
 import 'gochar_yogas_screen.dart';
 import 'advanced_chart_analysis_screen.dart';
+import 'jyotish_reference_screen.dart';
 import 'ashtakavarga_screen.dart';
 import '../remedies/personalized_remedies_screen.dart';
 import '../remedies/remedies_home_screen.dart';
@@ -155,6 +157,15 @@ class KundaliResultScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _AnalysisShortcut(
+              icon: Icons.menu_book_rounded,
+              title: 'Extended Jyotish analysis',
+              subtitle: 'Chara Karaka, Panchadha Maitri, Hora and Rashi classifications',
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => JyotishReferenceScreen(result: birthResult),
+              )),
+            ),
+            const SizedBox(height: 8),
+            _AnalysisShortcut(
               icon: Icons.auto_awesome_outlined,
               title: context.tr('vimshottari_dasha'),
               subtitle: context.tr('vimshottari_dasha_short'),
@@ -218,6 +229,14 @@ class KundaliResultScreen extends StatelessWidget {
                 label: Text(context.tr('view_graha_analysis')),
               ),
             ),
+            const SizedBox(height: 5),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => AdvancedGrahaProfileScreen(chart: birthResult.kundaliChart),
+              )),
+              icon: const Icon(Icons.auto_awesome_outlined, size: 16),
+              label: Text(context.tr('advanced_graha_profile')),
+            ),
             const SizedBox(height: 19),
             Container(
               padding: const EdgeInsets.all(16),
@@ -226,6 +245,7 @@ class KundaliResultScreen extends StatelessWidget {
                 Text(context.tr('calculation_details'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppTheme.ink)),
                 const SizedBox(height: 12),
                 _DetailLine(label: context.tr('birth_time_zone'), value: birthResult.timeZoneId),
+                _DetailLine(label: context.tr('time_accuracy'), value: context.tr('time_accuracy_${birthResult.timeAccuracy}')),
                 _DetailLine(label: context.tr('coordinates'), value: '${birthResult.latitude.toStringAsFixed(4)}, ${birthResult.longitude.toStringAsFixed(4)}'),
                 _DetailLine(label: context.tr('ayanamsha'), value: '${birthResult.ayanamsa.toStringAsFixed(4)}°'),
                 _DetailLine(label: context.tr('sidereal_moon_longitude'), value: '${birthResult.siderealMoonLongitude.toStringAsFixed(4)}°'),
@@ -257,9 +277,10 @@ class KundaliResultScreen extends StatelessWidget {
   static String _month(int month) => AppLocale.text('month_short_$month');
   static String _time(DateTime value) {
     final minute = value.minute.toString().padLeft(2, '0');
-    if (AppPreferencesService.cachedUse24HourTime) return '${value.hour.toString().padLeft(2, '0')}:$minute';
+    final seconds = value.second == 0 ? '' : ':${value.second.toString().padLeft(2, '0')}';
+    if (AppPreferencesService.cachedUse24HourTime) return '${value.hour.toString().padLeft(2, '0')}:$minute$seconds';
     final h = value.hour % 12 == 0 ? 12 : value.hour % 12;
-    return '$h:$minute ${value.hour >= 12 ? 'PM' : 'AM'}';
+    return '$h:$minute$seconds ${value.hour >= 12 ? 'PM' : 'AM'}';
   }
 }
 
