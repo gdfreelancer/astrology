@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff9e9"/><stop offset="1" stop-color="#ffe6b5"/></linearGradient>
+ <linearGradient id="wheel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffb51b"/><stop offset=".52" stop-color="#f36a0a"/><stop offset="1" stop-color="#c83b13"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fffde0"/><stop offset=".62" stop-color="#ffdb50"/><stop offset="1" stop-color="#ffab16"/></radialGradient>
+ <linearGradient id="book" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffbe9"/><stop offset="1" stop-color="#f8c75c"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<rect width="512" height="512" rx="92" fill="url(#bg)"/>
+<circle cx="256" cy="239" r="207" fill="#ffb21b" opacity=".28" filter="url(#glow)"/>
+<circle cx="256" cy="232" r="197" fill="url(#wheel)" stroke="#e98a12" stroke-width="8"/>
+<circle cx="256" cy="232" r="168" fill="none" stroke="#ffd45a" stroke-width="3"/>
+<g stroke="#ffd45a" stroke-width="3" opacity=".95">
+ <path d="M256 35V232 M256 232L355 62 M256 232L426 133 M256 232L453 232 M256 232L426 331 M256 232L355 402 M256 232L256 429 M256 232L157 402 M256 232L86 331 M256 232L59 232 M256 232L86 133 M256 232L157 62"/>
+</g>
+<circle cx="256" cy="232" r="123" fill="url(#sun)" stroke="#ffe17a" stroke-width="4"/>
+<g fill="#fff5d7" font-family="serif" font-size="31" text-anchor="middle" dominant-baseline="middle">
+ <text x="256" y="62">♈</text><text x="351" y="91">♉</text><text x="411" y="168">♊</text>
+ <text x="411" y="266">♋</text><text x="351" y="351">♌</text><text x="256" y="397">♍</text>
+ <text x="160" y="351">♎</text><text x="101" y="266">♏</text><text x="101" y="168">♐</text>
+ <text x="160" y="91">♑</text><text x="205" y="51">♒</text><text x="306" y="51">♓</text>
+</g>
+<path d="M256 104 L268 168 L296 124 L284 185 L326 154 L299 203 L351 192 L306 225 L358 239 L302 250 L340 283 L292 268 L310 318 L272 281 L256 343 L240 281 L202 318 L220 268 L172 283 L210 250 L154 239 L206 225 L161 192 L213 203 L186 154 L228 185 L216 124 L244 168Z" fill="#fff6bd" opacity=".62"/>
+<circle cx="256" cy="226" r="73" fill="#ffdb57" opacity=".55"/>
+<!-- meditating figure -->
+<g fill="#24105e" stroke="#fff2bd" stroke-width="4" stroke-linejoin="round">
+ <circle cx="256" cy="157" r="19"/>
+ <path d="M224 192 Q228 174 256 174 Q284 174 288 192 L302 263 Q307 283 326 298 L373 329 Q392 342 377 354 Q363 365 344 352 L295 326 Q284 319 276 319 L236 319 Q228 319 217 326 L168 352 Q149 365 135 354 Q120 342 139 329 L186 298 Q205 283 210 263Z"/>
+ <path d="M152 350 Q184 333 220 344 Q240 351 256 363 Q272 351 292 344 Q328 333 360 350 Q345 385 306 390 L206 390 Q167 385 152 350Z"/>
+</g>
+<path d="M238 253 L256 235 L274 253 L256 271Z" fill="#ffd33f"/>
+<text x="256" y="306" fill="#ffcf2e" font-size="52" text-anchor="middle" font-family="serif">ॐ</text>
+<!-- open sacred book -->
+<path d="M46 432 Q130 396 245 431 Q256 435 256 447 Q256 435 267 431 Q382 396 466 432 L466 479 Q366 451 267 476 Q256 479 256 490 Q256 479 245 476 Q146 451 46 479Z" fill="url(#book)" stroke="#c96b12" stroke-width="6" stroke-linejoin="round"/>
+<path d="M256 447V486 M63 442Q152 417 239 446 M273 446Q360 417 449 442" fill="none" stroke="#e9a42a" stroke-width="4"/>
+<path d="M62 463Q155 440 239 464 M273 464Q357 440 450 463" fill="none" stroke="#f0b64a" stroke-width="3"/>
+<g fill="#f3a51b"><path d="M57 90l7 20 20 7-20 7-7 20-7-20-20-7 20-7z"/><path d="M449 83l6 17 17 6-17 6-6 17-6-17-17-6 17-6z"/><circle cx="82" cy="184" r="5"/><circle cx="431" cy="371" r="5"/></g>
+</svg>
