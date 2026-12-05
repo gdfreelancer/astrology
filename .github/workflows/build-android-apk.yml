@@ -27,8 +27,16 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Install SVG rasterizer
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
+
       - name: Get Flutter dependencies
         run: flutter pub get
+
+      - name: Generate 512px app icon and Android launcher icons
+        run: |
+          rsvg-convert -w 512 -h 512 assets/images/app_icon.svg > assets/images/app_icon.png
+          dart run flutter_launcher_icons
 
       - name: Run static analysis
         run: flutter analyze --no-fatal-infos
@@ -41,6 +49,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: saral-jyotish-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            assets/images/app_icon.png
           if-no-files-found: error
           retention-days: 14
